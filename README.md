@@ -1,8 +1,10 @@
 # InfraTales | AWS CDK Security Baseline: Enforce KMS, IAM, and CloudTrail by Data Tier
 
+> **Status (2026-12-29): diagram-only design note, not deployable code and not production-ready.** This repo contains diagrams and docs only — there is no CDK app or stack code here, so the Getting Started/Deployment commands below are template boilerplate and will not run as-is. It is kept for the design idea (KMS keys separated by data tier, IAM boundaries, CloudTrail audit logging). For the maintained, code-backed version of this baseline see [aws-cdk-security-baseline-for-financial-services-12](https://github.com/InfraTales/aws-cdk-security-baseline-for-financial-services-12). For IAM policy checks in CI, see the flagship [iam-policy-ci](https://github.com/InfraTales/iam-policy-ci). More from the author: https://rahulladumor.com
+
 **AWS CDK (TYPESCRIPT) reference architecture — security pillar | advanced level**
 
-> Your security team hands you a 40-page compliance checklist — encryption at rest, least-privilege IAM, audit trails, network isolation — and expects it enforced consistently across every environment, not just documented in a wiki that nobody reads. Manual console clicks drift within weeks, and the next audit finds your S3 buckets using AWS-managed keys instead of customer-managed KMS with rotation, or CloudTrail logging quietly disabled on a non-prod account that shares a VPC with prod. This repo addresses the core problem: turning security controls from aspirational policy into version-controlled, peer-reviewable, deployable CDK code.
+> Your security team hands you a 40-page compliance checklist — encryption at rest, least-privilege IAM, audit trails, network isolation — and expects it enforced consistently across every environment, not just documented in a wiki that nobody reads. Manual console clicks drift within weeks, and the next audit finds your S3 buckets using AWS-managed keys instead of customer-managed KMS with rotation, or CloudTrail logging quietly disabled on a non-prod account that shares a VPC with prod. This repo addresses the core problem: turning security controls from aspirational policy into version-controlled, peer-reviewable CDK code (this repo holds the design note; the code lives in the canonical baseline linked above).
 
 [![License: InfraTales](https://img.shields.io/badge/License-InfraTales-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -27,10 +29,10 @@
 
 ## 🎯 Overview
 
-The stack provisions a layered security baseline using AWS CDK (TypeScript): KMS with three purpose-scoped customer-managed keys (data encryption, log encryption, database encryption) wired to S3 buckets and EBS volumes; IAM roles and policies enforcing least-privilege access boundaries; a VPC with network segmentation for compute (EC2/Lambda); CloudTrail for API-level audit logging writing to the KMS-encrypted S3 log bucket; and CloudWatch for operational monitoring and alerting. The non-obvious design choice is the separation of KMS keys by data classification tier rather than a single shared key — this lets you rotate, disable, or audit access per data type independently, which matters when a security incident touches only one tier. CloudTrail and CloudWatch are deliberately wired to different KMS keys from the application data keys, so a compromise of the data key cannot silently suppress audit evidence.
+The design describes a stack that would provision a layered security baseline using AWS CDK (TypeScript): KMS with three purpose-scoped customer-managed keys (data encryption, log encryption, database encryption) wired to S3 buckets and EBS volumes; IAM roles and policies enforcing least-privilege access boundaries; a VPC with network segmentation for compute (EC2/Lambda); CloudTrail for API-level audit logging writing to the KMS-encrypted S3 log bucket; and CloudWatch for operational monitoring and alerting. The non-obvious design choice is the separation of KMS keys by data classification tier rather than a single shared key — this lets you rotate, disable, or audit access per data type independently, which matters when a security incident touches only one tier. CloudTrail and CloudWatch are deliberately wired to different KMS keys from the application data keys, so a compromise of the data key cannot silently suppress audit evidence.
 
 **Pillar:** SECURITY — part of the [InfraTales AWS Reference Architecture series](https://infratales.com).
-**Target audience:** advanced cloud and DevOps engineers building production AWS infrastructure.
+**Target audience:** advanced cloud and DevOps engineers building AWS infrastructure.
 
 ---
 
@@ -74,8 +76,8 @@ AWS CLI configured with appropriate permissions
 ### Install
 
 ```bash
-git clone https://github.com/InfraTales/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/InfraTales/aws-cdk-security-baseline-enforce-kms-iam-and-cloudtrail-by.git
+cd aws-cdk-security-baseline-enforce-kms-iam-and-cloudtrail-by
 npm install
 ```
 
@@ -118,7 +120,7 @@ cdk deploy --context env=prod --require-approval broadening
 
 ## 📖 Full Guide on InfraTales
 
-This repo contains **sanitized reference code**. The full production guide covers:
+This repo contains **reference material**. The full guide covers:
 
 - Complete AWS CDK (TYPESCRIPT) stack walkthrough with annotated code
 - Step-by-step deployment sequence with validation checkpoints
@@ -127,7 +129,7 @@ This repo contains **sanitized reference code**. The full production guide cover
 - Alternatives considered and the exact reasons they were ruled out
 - Post-deploy validation checklist
 
-**→ [Read the Full Production Guide on InfraTales](https://infratales.com/p/0f297b74-ddea-423e-bbe3-01e948a40762/)**
+**→ [Read the Full Guide on InfraTales](https://infratales.com/p/0f297b74-ddea-423e-bbe3-01e948a40762/)**
 
 ---
 
